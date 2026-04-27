@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: carhub-pro
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn --workers 2 --threads 4 --timeout 120 app:app"
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
+      - key: DEFAULT_ADMIN_EMAIL
+        value: "admin@carhub.local"
+      - key: DEFAULT_ADMIN_PASSWORD
+        sync: false
+      - key: DEFAULT_DEALER_EMAIL
+        value: "dealer@carhub.local"
+      - key: DEFAULT_DEALER_PASSWORD
+        sync: false
+      - key: AUTO_CREATE_TABLES
+        value: "1"
+      - key: UPLOAD_FOLDER
+        value: "/opt/render/project/src/static/uploads/cars"
+      - key: PDF_FOLDER
+        value: "/opt/render/project/src/static/pdfs"

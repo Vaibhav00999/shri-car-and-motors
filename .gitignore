@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+.edge-profile/
+server.out.log
+server.err.log
+write_check.txt
+static/uploads/cars/*
+!static/uploads/cars/.gitkeep
+static/pdfs/*
+!static/pdfs/.gitkeep
