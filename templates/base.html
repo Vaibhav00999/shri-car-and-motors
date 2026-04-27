@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CarHub Pro{% endblock %}</title>
+    <script>
+        tailwind = {
+            config: {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: '#0f766e',
+                            ink: '#111827',
+                            line: '#d7dee8'
+                        },
+                        fontFamily: {
+                            sans: ['Manrope', 'sans-serif']
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/carhub.css') }}">
+    <script defer src="{{ url_for('static', filename='js/carhub.js') }}"></script>
+</head>
+<body class="h-full bg-slate-100 font-sans text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+{% if request.endpoint == 'auth.login' %}
+    {% block auth %}{% endblock %}
+{% else %}
+<div class="min-h-full lg:grid lg:grid-cols-[260px_1fr]">
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-[260px] border-r border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-900 lg:block">
+        <a href="{{ url_for('dashboard.index') }}" class="flex items-center gap-3 px-2">
+            <span class="grid h-10 w-10 place-items-center rounded-lg bg-brand text-white"><i class="fa-solid fa-car-side"></i></span>
+            <span>
+                <span class="block text-lg font-extrabold">CarHub Pro</span>
+                <span class="block text-xs text-slate-500 dark:text-slate-400">Dealer CRM + marketplace</span>
+            </span>
+        </a>
+        <nav class="mt-8 space-y-1">
+            {% set nav = [
+                ('dashboard.index', 'Dashboard', 'fa-chart-line', 'dashboard'),
+                ('customers.index', 'Customers', 'fa-users', 'customers'),
+                ('inventory.index', 'Inventory', 'fa-car', 'inventory'),
+                ('transactions.index', 'Transactions', 'fa-file-invoice-dollar', 'transactions')
+            ] %}
+            {% for endpoint, label, icon, bp in nav %}
+            <a href="{{ url_for(endpoint) }}" class="nav-link {{ 'active' if request.blueprint == bp else '' }}">
+                <i class="fa-solid {{ icon }}"></i><span>{{ label }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+        <div class="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950">
+            <p class="font-semibold">Signed in</p>
+            <p class="mt-1 text-slate-500 dark:text-slate-400">{{ g.user.name }}</p>
+            <p class="text-xs uppercase tracking-wide text-brand">{{ g.user.role }}</p>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="mt-4">
+                <button class="btn-secondary w-full" type="submit"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </form>
+        </div>
+        {% if g.user.role in ['admin', 'dealer'] %}
+        <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-800 dark:bg-slate-950">
+            <p class="font-semibold">Quick exports</p>
+            <div class="mt-3 grid gap-2">
+                <a class="btn-secondary w-full" href="{{ url_for('exports.customers_csv') }}">Customers CSV</a>
+                <a class="btn-secondary w-full" href="{{ url_for('exports.cars_csv') }}">Cars CSV</a>
+                <a class="btn-secondary w-full" href="{{ url_for('exports.transactions_csv') }}">Transactions CSV</a>
+            </div>
+        </div>
+        {% endif %}
+    </aside>
+
+    <div class="lg:col-start-2">
+        <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+            <div class="flex h-16 items-center justify-between px-4 sm:px-6">
+                <div>
+                    <h1 class="text-xl font-extrabold">{% block page_title %}Dashboard{% endblock %}</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{% block page_subtitle %}Operational control center{% endblock %}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="icon-btn" type="button" data-theme-toggle title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+                    <button class="icon-btn lg:hidden" type="button" data-mobile-menu title="Menu"><i class="fa-solid fa-bars"></i></button>
+                </div>
+            </div>
+            <div class="hidden border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900" data-mobile-nav>
+                <div class="grid gap-2">
+                    {% for endpoint, label, icon, bp in nav %}
+                    <a href="{{ url_for(endpoint) }}" class="nav-link {{ 'active' if request.blueprint == bp else '' }}"><i class="fa-solid {{ icon }}"></i><span>{{ label }}</span></a>
+                    {% endfor %}
+                </div>
+            </div>
+        </header>
+
+        <main class="px-4 py-5 sm:px-6">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endif %}
+
+<div class="fixed right-4 top-4 z-50 grid max-w-sm gap-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    <div class="toast {{ category }}">
+        <strong>{{ 'Success' if category == 'success' else 'Notice' }}</strong>
+        <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+    {% endwith %}
+</div>
+</body>
+</html>

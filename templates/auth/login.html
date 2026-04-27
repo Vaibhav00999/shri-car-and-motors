@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Login | CarHub Pro{% endblock %}
+{% block auth %}
+<main class="grid min-h-screen place-items-center bg-slate-100 px-4 dark:bg-slate-950">
+    <section class="grid w-full max-w-5xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 md:grid-cols-[1fr_420px]">
+        <div class="hidden bg-slate-950 p-10 text-white md:block">
+            <div class="flex items-center gap-3">
+                <span class="grid h-11 w-11 place-items-center rounded-lg bg-brand"><i class="fa-solid fa-car-side"></i></span>
+                <div>
+                    <p class="text-xl font-extrabold">CarHub Pro</p>
+                    <p class="text-sm text-slate-400">Dealer CRM + marketplace operations</p>
+                </div>
+            </div>
+            <h1 class="mt-12 max-w-xl text-4xl font-extrabold leading-tight">Run used-car inventory, buyers, sellers, and sales from one workspace.</h1>
+            <div class="mt-10 grid grid-cols-3 gap-3 text-sm">
+                <div class="rounded-lg bg-white/10 p-4"><strong class="block text-2xl">RBAC</strong><span class="text-slate-300">Admin, dealer, customer</span></div>
+                <div class="rounded-lg bg-white/10 p-4"><strong class="block text-2xl">API</strong><span class="text-slate-300">REST ready</span></div>
+                <div class="rounded-lg bg-white/10 p-4"><strong class="block text-2xl">Postgres</strong><span class="text-slate-300">Deploy ready</span></div>
+            </div>
+        </div>
+        <div class="p-8">
+            <h2 class="text-2xl font-extrabold">Welcome back</h2>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Sign in to manage the marketplace workspace.</p>
+            {% if config.DEBUG and config.DEFAULT_ADMIN_PASSWORD %}
+            <div class="mt-5 rounded-lg border border-dashed border-slate-300 p-4 text-sm dark:border-slate-700">
+                <p><strong>Admin:</strong> {{ config.DEFAULT_ADMIN_EMAIL }} / {{ config.DEFAULT_ADMIN_PASSWORD }}</p>
+                {% if config.DEFAULT_DEALER_PASSWORD %}
+                <p><strong>Dealer:</strong> {{ config.DEFAULT_DEALER_EMAIL }} / {{ config.DEFAULT_DEALER_PASSWORD }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+            <form class="mt-6 space-y-4" method="post">
+                <label class="field-label">Email
+                    <input class="field" name="email" type="email" value="{{ config.DEFAULT_ADMIN_EMAIL if config.DEBUG else '' }}" required>
+                </label>
+                <label class="field-label">Password
+                    <input class="field" name="password" type="password" value="{{ config.DEFAULT_ADMIN_PASSWORD if config.DEBUG and config.DEFAULT_ADMIN_PASSWORD else '' }}" required>
+                </label>
+                <button class="btn-primary w-full" type="submit"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign in</button>
+            </form>
+        </div>
+    </section>
+</main>
+{% endblock %}

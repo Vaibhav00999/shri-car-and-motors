@@ -1,0 +1,11 @@
+<input class="field" name="name" placeholder="Full name" value="{{ form_customer.name if form_customer is defined else '' }}" required>
+<input class="field" name="phone" placeholder="Phone" value="{{ form_customer.phone if form_customer is defined else '' }}" required>
+<input class="field" name="email" type="email" placeholder="Email" value="{{ form_customer.email if form_customer is defined else '' }}" required>
+<select class="field" name="kind" required>
+    {% for item in kinds %}
+    <option value="{{ item.value }}" {{ 'selected' if form_customer is defined and form_customer.kind == item.value else '' }}>{{ item.value|title }}</option>
+    {% endfor %}
+</select>
+<input class="field" name="city" placeholder="City" value="{{ form_customer.city if form_customer is defined else '' }}" required>
+<input class="field" name="address" placeholder="Address" value="{{ form_customer.address if form_customer is defined else '' }}" required>
+<textarea class="field sm:col-span-2" name="notes" placeholder="Notes">{{ form_customer.notes if form_customer is defined else '' }}</textarea>

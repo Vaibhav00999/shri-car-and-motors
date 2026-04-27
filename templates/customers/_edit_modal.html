@@ -1,0 +1,15 @@
+<div class="modal" id="customerEdit{{ customer.id }}" aria-hidden="true">
+    <div class="modal-panel">
+        <div class="modal-head">
+            <div><h2>Edit customer</h2><p>Update profile details.</p></div>
+            <button class="icon-btn" type="button" data-modal-close><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form class="grid gap-3 sm:grid-cols-2" method="post" action="{{ url_for('customers.update', customer_id=customer.id) }}" data-ajax-form>
+            {% set form_customer = customer %}
+            {% include "customers/_fields.html" %}
+            <button class="btn-primary" type="submit">Update customer</button>
+            <button class="btn-danger" type="submit" form="deleteCustomer{{ customer.id }}">Delete</button>
+        </form>
+        <form id="deleteCustomer{{ customer.id }}" method="post" action="{{ url_for('customers.delete', customer_id=customer.id) }}" data-confirm="Delete this customer?"></form>
+    </div>
+</div>

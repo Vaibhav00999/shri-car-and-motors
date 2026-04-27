@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Customers | CarHub Pro{% endblock %}
+{% block page_title %}Customers{% endblock %}
+{% block page_subtitle %}Buyer and seller profiles with history-ready records{% endblock %}
+{% block content %}
+<section class="panel">
+    <form class="grid gap-3 md:grid-cols-[1fr_180px_auto_auto]" method="get">
+        <input class="field" name="q" value="{{ q }}" placeholder="Search name, email, phone, city">
+        <select class="field" name="kind">
+            <option value="">All types</option>
+            {% for item in kinds %}
+            <option value="{{ item.value }}" {{ 'selected' if kind == item.value else '' }}>{{ item.value|title }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn-secondary" type="submit"><i class="fa-solid fa-filter"></i> Filter</button>
+        <button class="btn-primary" type="button" data-modal-open="customerModal"><i class="fa-solid fa-plus"></i> Customer</button>
+    </form>
+</section>
+
+<section class="panel mt-5 overflow-hidden">
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Profile</th><th>Type</th><th>Location</th><th>Notes</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+            {% for customer in pagination.items %}
+            <tr>
+                <td><strong>{{ customer.name }}</strong><span>{{ customer.email }} &middot; {{ customer.phone }}</span></td>
+                <td><span class="status neutral">{{ customer.kind }}</span></td>
+                <td>{{ customer.city }}</td>
+                <td>{{ customer.notes or 'No notes' }}</td>
+                <td class="text-right">
+                    <button class="icon-btn" type="button" data-modal-open="customerEdit{{ customer.id }}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5"><div class="empty-state">No customers found.</div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% include "customers/_form_modal.html" %}
+{% for customer in pagination.items %}
+{% include "customers/_edit_modal.html" %}
+{% endfor %}
+{% endblock %}

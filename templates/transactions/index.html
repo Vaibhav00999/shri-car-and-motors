@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Transactions | CarHub Pro{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+{% block page_subtitle %}Sale workflow, payment tracking, and invoices{% endblock %}
+{% block content %}
+<section class="grid gap-5 xl:grid-cols-[420px_1fr]">
+    <div class="panel">
+        <div class="panel-head"><div><h2>Record sale</h2><p>Update inventory and create invoice.</p></div></div>
+        <form class="mt-4 grid gap-3" method="post" action="{{ url_for('transactions.create') }}" data-ajax-form>
+            <select class="field" name="buyer_id" required><option value="">Buyer</option>{% for buyer in buyers %}<option value="{{ buyer.id }}">{{ buyer.name }} &middot; {{ buyer.city }}</option>{% endfor %}</select>
+            <select class="field" name="car_id" required><option value="">Available / booked car</option>{% for car in cars %}<option value="{{ car.id }}">{{ car.title }} &middot; {{ car.price|money }}</option>{% endfor %}</select>
+            <input class="field" name="sale_price" type="number" step="0.01" placeholder="Sale price" required>
+            <input class="field" name="advance_amount" type="number" step="0.01" placeholder="Advance paid">
+            <select class="field" name="payment_status">{% for item in payments %}<option value="{{ item.value }}">{{ item.value|title }}</option>{% endfor %}</select>
+            <select class="field" name="status">{% for item in statuses %}<option value="{{ item.value }}" {{ 'selected' if item.value == 'completed' else '' }}>{{ item.value|title }}</option>{% endfor %}</select>
+            <input class="field" name="sold_at" type="date">
+            <textarea class="field" name="notes" placeholder="Deal notes"></textarea>
+            <button class="btn-primary" type="submit">Record sale</button>
+        </form>
+    </div>
+    <div class="panel overflow-hidden">
+        <div class="panel-head"><div><h2>Transaction history</h2><p>Invoices and payment status.</p></div></div>
+        <div class="table-wrap mt-4">
+            <table class="data-table">
+                <thead><tr><th>Invoice</th><th>Car</th><th>Buyer</th><th>Amount</th><th>Status</th><th>PDF</th><th></th></tr></thead>
+                <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td><strong>{{ transaction.invoice_no }}</strong><span>{{ transaction.sold_at.strftime('%d %b %Y') }}</span></td>
+                    <td>{{ transaction.car.title }}</td>
+                    <td>{{ transaction.buyer.name }}</td>
+                    <td>{{ transaction.sale_price|money }}</td>
+                    <td><span class="status {{ transaction.payment_status }}">{{ transaction.payment_status }}</span></td>
+                    <td>
+                        {% if transaction.invoice_pdf_path %}
+                        <a class="btn-secondary" href="{{ url_for('transactions.download_pdf', transaction_id=transaction.id) }}"><i class="fa-solid fa-download"></i> Download PDF</a>
+                        {% else %}
+                        <form method="post" action="{{ url_for('transactions.generate_pdf', transaction_id=transaction.id) }}">
+                            <button class="btn-secondary" type="submit"><i class="fa-solid fa-file-pdf"></i> Generate PDF</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    <td class="text-right"><a class="btn-secondary" href="{{ url_for('transactions.invoice', transaction_id=transaction.id) }}">View</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7"><div class="empty-state">No transactions yet.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="panel mt-5">
+    <div class="panel-head">
+        <div>
+            <h2>Generated PDF invoices</h2>
+            <p>Permanent invoice files saved in the application PDF storage.</p>
+        </div>
+        <a class="btn-secondary" href="{{ url_for('exports.transactions_csv') }}"><i class="fa-solid fa-file-csv"></i> Export CSV</a>
+    </div>
+    <div class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {% set invoice_files = namespace(count=0) %}
+        {% for transaction in transactions %}
+            {% if transaction.invoice_pdf_path %}
+            {% set invoice_files.count = invoice_files.count + 1 %}
+            <article class="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
+                <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Invoice PDF</p>
+                <h3 class="mt-1 font-extrabold">{{ transaction.invoice_no }}</h3>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ transaction.buyer.name }} &middot; {{ transaction.car.title }}</p>
+                <a class="btn-secondary mt-3" href="{{ url_for('transactions.download_pdf', transaction_id=transaction.id) }}"><i class="fa-solid fa-download"></i> Download</a>
+            </article>
+            {% endif %}
+        {% endfor %}
+        {% if invoice_files.count == 0 %}
+        <div class="empty-state md:col-span-2 xl:col-span-3">No invoice PDFs generated yet.</div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

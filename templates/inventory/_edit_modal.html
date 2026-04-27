@@ -1,0 +1,15 @@
+<div class="modal" id="carEdit{{ car.id }}" aria-hidden="true">
+    <div class="modal-panel wide">
+        <div class="modal-head">
+            <div><h2>Edit inventory</h2><p>Update price, status, images, and marketplace details.</p></div>
+            <button class="icon-btn" type="button" data-modal-close><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" method="post" action="{{ url_for('inventory.update', car_id=car.id) }}" enctype="multipart/form-data" data-ajax-form>
+            {% set form_car = car %}
+            {% include "inventory/_fields.html" %}
+            <button class="btn-primary lg:col-span-2" type="submit">Update listing</button>
+            <button class="btn-danger" type="submit" form="deleteCar{{ car.id }}">Delete</button>
+        </form>
+        <form id="deleteCar{{ car.id }}" method="post" action="{{ url_for('inventory.delete', car_id=car.id) }}" data-confirm="Delete this listing?"></form>
+    </div>
+</div>

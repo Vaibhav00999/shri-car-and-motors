@@ -1,0 +1,12 @@
+<div class="modal" id="carModal" aria-hidden="true">
+    <div class="modal-panel wide">
+        <div class="modal-head">
+            <div><h2>Add inventory</h2><p>Create a listing with seller mapping and multiple images.</p></div>
+            <button class="icon-btn" type="button" data-modal-close><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" method="post" action="{{ url_for('inventory.create') }}" enctype="multipart/form-data" data-ajax-form>
+            {% include "inventory/_fields.html" %}
+            <button class="btn-primary lg:col-span-3" type="submit">Save listing</button>
+        </form>
+    </div>
+</div>

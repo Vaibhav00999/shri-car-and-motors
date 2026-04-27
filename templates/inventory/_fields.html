@@ -1,0 +1,38 @@
+<input class="field" name="title" placeholder="Listing title" value="{{ form_car.title if form_car is defined else '' }}" required>
+<input class="field" name="brand" placeholder="Brand" value="{{ form_car.brand if form_car is defined else '' }}" required>
+<input class="field" name="model" placeholder="Model" value="{{ form_car.model if form_car is defined else '' }}" required>
+<input class="field" name="variant" placeholder="Variant" value="{{ form_car.variant if form_car is defined else '' }}">
+<input class="field" name="year" type="number" placeholder="Year" value="{{ form_car.year if form_car is defined else '' }}" required>
+<input class="field" name="price" type="number" step="0.01" placeholder="Price" value="{{ form_car.price if form_car is defined else '' }}" required>
+<input class="field" name="km_driven" type="number" placeholder="KM driven" value="{{ form_car.km_driven if form_car is defined else '' }}" required>
+<select class="field" name="fuel_type" required>
+    {% for fuel in ['Petrol', 'Diesel', 'CNG', 'Electric', 'Hybrid'] %}
+    <option value="{{ fuel }}" {{ 'selected' if form_car is defined and form_car.fuel_type == fuel else '' }}>{{ fuel }}</option>
+    {% endfor %}
+</select>
+<select class="field" name="transmission">
+    {% for item in ['Manual', 'Automatic', 'AMT', 'CVT'] %}
+    <option value="{{ item }}" {{ 'selected' if form_car is defined and form_car.transmission == item else '' }}>{{ item }}</option>
+    {% endfor %}
+</select>
+<select class="field" name="condition" required>
+    {% for item in ['Excellent', 'Very Good', 'Good', 'Fair'] %}
+    <option value="{{ item }}" {{ 'selected' if form_car is defined and form_car.condition == item else '' }}>{{ item }}</option>
+    {% endfor %}
+</select>
+<select class="field" name="status" required>
+    {% for item in statuses %}
+    <option value="{{ item.value }}" {{ 'selected' if form_car is defined and form_car.status == item.value else '' }}>{{ item.value|title }}</option>
+    {% endfor %}
+</select>
+<select class="field" name="seller_id">
+    <option value="">No seller mapped</option>
+    {% for seller in sellers %}
+    <option value="{{ seller.id }}" {{ 'selected' if form_car is defined and form_car.seller_id == seller.id else '' }}>{{ seller.name }} • {{ seller.city }}</option>
+    {% endfor %}
+</select>
+<input class="field" name="city" placeholder="City" value="{{ form_car.city if form_car is defined else '' }}" required>
+<input class="field" name="color" placeholder="Color" value="{{ form_car.color if form_car is defined else '' }}">
+<input class="field" name="registration_no" placeholder="Registration number" value="{{ form_car.registration_no if form_car is defined else '' }}">
+<input class="field lg:col-span-3" name="images" type="file" accept="image/*" multiple data-image-input>
+<textarea class="field lg:col-span-3" name="description" placeholder="Description">{{ form_car.description if form_car is defined else '' }}</textarea>

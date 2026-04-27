@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CarHub Pro{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Live view of revenue, stock, customers, and activity{% endblock %}
+{% block content %}
+<section class="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
+    <article class="metric-card"><span>Total customers</span><strong>{{ stats.customers }}</strong><i class="fa-solid fa-users"></i></article>
+    <article class="metric-card"><span>Total cars</span><strong>{{ stats.cars }}</strong><i class="fa-solid fa-car"></i></article>
+    <article class="metric-card"><span>Available</span><strong>{{ stats.available }}</strong><i class="fa-solid fa-circle-check"></i></article>
+    <article class="metric-card"><span>Booked</span><strong>{{ stats.booked }}</strong><i class="fa-solid fa-calendar-check"></i></article>
+    <article class="metric-card"><span>Sold</span><strong>{{ stats.sold }}</strong><i class="fa-solid fa-handshake"></i></article>
+    <article class="metric-card"><span>Revenue</span><strong>{{ stats.revenue|money }}</strong><i class="fa-solid fa-wallet"></i></article>
+</section>
+
+<section class="mt-5 grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Revenue trend</h2>
+                <p>Monthly closed deal value</p>
+            </div>
+        </div>
+        <div class="h-72"><canvas id="revenueChart"></canvas></div>
+    </div>
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Inventory mix</h2>
+                <p>Top brands currently listed</p>
+            </div>
+        </div>
+        <div class="h-72"><canvas id="brandChart"></canvas></div>
+    </div>
+</section>
+
+<section class="mt-5 grid gap-5 xl:grid-cols-[1fr_0.9fr]">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Recent inventory</h2>
+                <p>Latest listings across dealers</p>
+            </div>
+            <a class="btn-secondary" href="{{ url_for('inventory.index') }}">View all</a>
+        </div>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {% for car in latest_cars %}
+            <article class="car-row">
+                <img src="{{ car.primary_image_url }}" alt="{{ car.title }}">
+                <div>
+                    <h3>{{ car.title }}</h3>
+                    <p>{{ car.year }} {{ car.brand }} {{ car.model }} &middot; {{ car.city }}</p>
+                    <strong>{{ car.price|money }}</strong>
+                </div>
+                <span class="status {{ car.status }}">{{ car.status }}</span>
+            </article>
+            {% else %}
+            <div class="empty-state sm:col-span-2">No inventory yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Recent activities</h2>
+                <p>Audit trail for important actions</p>
+            </div>
+        </div>
+        <div class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+            {% for activity in activities %}
+            <div class="py-3 text-sm">
+                <p class="font-semibold">{{ activity.verb|title }}</p>
+                <p class="text-slate-500 dark:text-slate-400">{{ activity.entity_type }} #{{ activity.entity_id or '-' }} &middot; {{ activity.created_at.strftime('%d %b %Y %I:%M %p') }}</p>
+            </div>
+            {% else %}
+            <div class="empty-state">No activities yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => window.CarHub.initDashboardCharts('{{ url_for("dashboard.charts") }}'));
+</script>
+{% endblock %}

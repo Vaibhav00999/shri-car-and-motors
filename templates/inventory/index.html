@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Inventory | CarHub Pro{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block page_subtitle %}Multi-image listings with status, dealer, seller, and search controls{% endblock %}
+{% block content %}
+<section class="panel">
+    <form class="grid gap-3 lg:grid-cols-[1fr_150px_150px_150px_150px_auto_auto]" method="get">
+        <input class="field" name="q" value="{{ filters.get('q', '') }}" placeholder="Search cars, brands, city">
+        <select class="field" name="brand"><option value="">Brand</option>{% for item in brands %}<option value="{{ item }}" {{ 'selected' if filters.get('brand') == item else '' }}>{{ item }}</option>{% endfor %}</select>
+        <select class="field" name="fuel_type"><option value="">Fuel</option>{% for item in fuels %}<option value="{{ item }}" {{ 'selected' if filters.get('fuel_type') == item else '' }}>{{ item }}</option>{% endfor %}</select>
+        <select class="field" name="city"><option value="">City</option>{% for item in cities %}<option value="{{ item }}" {{ 'selected' if filters.get('city') == item else '' }}>{{ item }}</option>{% endfor %}</select>
+        <select class="field" name="status"><option value="">Status</option>{% for item in statuses %}<option value="{{ item.value }}" {{ 'selected' if filters.get('status') == item.value else '' }}>{{ item.value|title }}</option>{% endfor %}</select>
+        <button class="btn-secondary" type="submit"><i class="fa-solid fa-filter"></i> Filter</button>
+        {% if g.user.role in ['admin', 'dealer'] %}
+        <button class="btn-primary" type="button" data-modal-open="carModal"><i class="fa-solid fa-plus"></i> Car</button>
+        {% endif %}
+    </form>
+</section>
+
+<section class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    {% for car in pagination.items %}
+    <article class="listing-card">
+        <div class="listing-media"><img src="{{ car.primary_image_url }}" alt="{{ car.title }}"><span class="status {{ car.status }}">{{ car.status }}</span></div>
+        <div class="p-4">
+            <div class="flex items-start justify-between gap-3">
+                <div><h2>{{ car.title }}</h2><p>{{ car.year }} {{ car.brand }} {{ car.model }} &middot; {{ car.km_driven }} km</p></div>
+                <strong>{{ car.price|money }}</strong>
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span><i class="fa-solid fa-gas-pump"></i> {{ car.fuel_type }}</span>
+                <span><i class="fa-solid fa-gears"></i> {{ car.transmission }}</span>
+                <span><i class="fa-solid fa-location-dot"></i> {{ car.city }}</span>
+            </div>
+            {% if g.user.role in ['admin', 'dealer'] %}
+            <button class="btn-secondary mt-4 w-full" type="button" data-modal-open="carEdit{{ car.id }}">Edit listing</button>
+            {% endif %}
+        </div>
+    </article>
+    {% else %}
+    <div class="empty-state md:col-span-2 xl:col-span-3">No inventory found.</div>
+    {% endfor %}
+</section>
+
+{% include "inventory/_form_modal.html" %}
+{% for car in pagination.items %}
+{% include "inventory/_edit_modal.html" %}
+{% endfor %}
+{% endblock %}

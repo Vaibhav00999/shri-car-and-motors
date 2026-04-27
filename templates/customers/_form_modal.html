@@ -1,0 +1,12 @@
+<div class="modal" id="customerModal" aria-hidden="true">
+    <div class="modal-panel">
+        <div class="modal-head">
+            <div><h2>Add customer</h2><p>Create buyer, seller, or dual-role profile.</p></div>
+            <button class="icon-btn" type="button" data-modal-close><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form class="grid gap-3 sm:grid-cols-2" method="post" action="{{ url_for('customers.create') }}" data-ajax-form>
+            {% include "customers/_fields.html" %}
+            <button class="btn-primary sm:col-span-2" type="submit">Save customer</button>
+        </form>
+    </div>
+</div>

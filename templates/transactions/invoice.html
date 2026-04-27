@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ transaction.invoice_no }} | CarHub Pro{% endblock %}
+{% block page_title %}Invoice {{ transaction.invoice_no }}{% endblock %}
+{% block page_subtitle %}Printable sale invoice{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-3xl rounded-lg border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex items-start justify-between gap-6">
+        <div>
+            <h2 class="text-2xl font-extrabold">CarHub Pro</h2>
+            <p class="text-sm text-slate-500">Second-hand car sales invoice</p>
+        </div>
+        <div class="flex gap-2 print:hidden">
+            <form method="post" action="{{ url_for('transactions.generate_pdf', transaction_id=transaction.id) }}">
+                <button class="btn-secondary" type="submit"><i class="fa-solid fa-file-pdf"></i> Generate PDF</button>
+            </form>
+            <a class="btn-secondary" href="{{ url_for('transactions.download_pdf', transaction_id=transaction.id) }}"><i class="fa-solid fa-download"></i> Download PDF</a>
+            <button class="btn-secondary" type="button" onclick="window.print()">Print</button>
+        </div>
+    </div>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <div><p class="text-sm text-slate-500">Buyer</p><strong>{{ transaction.buyer.name }}</strong><p>{{ transaction.buyer.phone }}</p><p>{{ transaction.buyer.city }}</p></div>
+        <div><p class="text-sm text-slate-500">Vehicle</p><strong>{{ transaction.car.title }}</strong><p>{{ transaction.car.year }} {{ transaction.car.brand }} {{ transaction.car.model }}</p><p>{{ transaction.car.registration_no or 'Registration pending' }}</p></div>
+    </div>
+    <table class="data-table mt-8">
+        <tbody>
+            <tr><th>Invoice No</th><td>{{ transaction.invoice_no }}</td></tr>
+            <tr><th>Sale Price</th><td>{{ transaction.sale_price|money }}</td></tr>
+            <tr><th>Advance Paid</th><td>{{ transaction.advance_amount|money }}</td></tr>
+            <tr><th>Payment Status</th><td>{{ transaction.payment_status|title }}</td></tr>
+            <tr><th>Deal Status</th><td>{{ transaction.status|title }}</td></tr>
+            <tr><th>Sold At</th><td>{{ transaction.sold_at.strftime('%d %b %Y') }}</td></tr>
+        </tbody>
+    </table>
+</section>
+{% endblock %}
